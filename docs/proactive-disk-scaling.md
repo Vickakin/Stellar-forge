@@ -71,16 +71,19 @@ diskScaling:
 ## Example Expansion Flow
 
 Initial state:
+
 - PVC size: 100Gi
 - Disk usage: 85Gi (85%)
 - Threshold: 80%
 
 Expansion triggered:
+
 - New size: 150Gi (100Gi + 50%)
 - Expansion count: 1
 - Event: `DiskExpanded` with details
 
 After expansion:
+
 - PVC size: 150Gi
 - Disk usage: 85Gi (57%)
 - Next expansion allowed after: 1 hour
@@ -90,16 +93,19 @@ After expansion:
 The operator emits the following events:
 
 ### DiskExpanded (Normal)
+
 ```
 PVC automatically expanded from 100Gi to 150Gi (expansion #1) due to high disk usage
 ```
 
 ### MaxDiskExpansionsReached (Warning)
+
 ```
 PVC has reached maximum expansion limit (10). Manual intervention required.
 ```
 
 ### DiskExpansionFailed (Warning)
+
 ```
 Failed to expand PVC: <error reason>
 ```
@@ -109,21 +115,25 @@ Failed to expand PVC: <error reason>
 The following metrics are exported for monitoring:
 
 ### stellar_pvc_disk_usage_percent
+
 - **Type**: Gauge
 - **Description**: Current disk usage percentage (0-100)
 - **Labels**: `namespace`, `name`, `node_type`, `network`, `hardware_generation`
 
 ### stellar_pvc_expansion_total
+
 - **Type**: Counter
 - **Description**: Total number of PVC expansion events
 - **Labels**: `namespace`, `name`, `node_type`, `network`, `hardware_generation`
 
 ### stellar_pvc_size_bytes
+
 - **Type**: Gauge
 - **Description**: Current PVC size in bytes
 - **Labels**: `namespace`, `name`, `node_type`, `network`, `hardware_generation`
 
 ### stellar_pvc_expansion_count
+
 - **Type**: Gauge
 - **Description**: Number of expansions performed on this PVC
 - **Labels**: `namespace`, `name`, `node_type`, `network`, `hardware_generation`
@@ -169,12 +179,14 @@ groups:
 ### Tracking Expansion Costs
 
 Each expansion event is logged with:
+
 - Timestamp
 - Old size → New size
 - Expansion count
 - Node namespace/name
 
 Query expansion history:
+
 ```bash
 kubectl get events --field-selector reason=DiskExpanded -n stellar-system
 ```
@@ -182,6 +194,7 @@ kubectl get events --field-selector reason=DiskExpanded -n stellar-system
 ### Cost Estimation
 
 Example AWS EBS cost calculation:
+
 - Initial: 100Gi @ $0.10/GB/month = $10/month
 - After 1st expansion: 150Gi = $15/month (+$5)
 - After 2nd expansion: 225Gi = $22.50/month (+$7.50)
@@ -201,6 +214,7 @@ Total cost after 3 expansions: $33.70/month (237% increase)
 ### Expansion Not Triggered
 
 Check:
+
 1. Is disk scaling enabled? (`diskScaling.enabled: true`)
 2. Is usage above threshold? (Check `stellar_pvc_disk_usage_percent` metric)
 3. Has minimum interval passed? (Check PVC annotation `stellar.org/last-disk-expansion`)
@@ -210,6 +224,7 @@ Check:
 ### Expansion Failed
 
 Common causes:
+
 1. **Storage class doesn't support expansion**: Add `allowVolumeExpansion: true` to StorageClass
 2. **Cloud provider limits**: Check provider-specific volume size limits
 3. **RBAC permissions**: Ensure operator has permission to patch PVCs

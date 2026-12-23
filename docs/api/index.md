@@ -21,10 +21,9 @@ This directory contains the API reference and integration documentation for Stel
 | Live JSON (API gateway) | `GET /gateway/openapi.json` |
 | Interactive Swagger UI | `GET /developer` (when gateway enabled) |
 
-Validate the static spec locally:
+Validate the static spec structure and endpoint coverage locally:
 
 ```bash
-make generate-openapi-spec
 make check-openapi-spec
 ```
 

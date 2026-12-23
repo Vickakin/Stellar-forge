@@ -491,17 +491,22 @@ See [`examples/dr-setup.yaml`](../examples/dr-setup.yaml) for a complete disaste
 ### Validators Cannot Peer Across Clusters
 
 1. Verify network connectivity:
+
    ```bash
    kubectl --context cluster-a exec -n stellar deploy/stellar-operator -- \
      nc -zv validator.eu-west.example.com 11625
    ```
+
 2. Check firewall rules allow TCP 11625 between cluster egress IPs.
 3. Confirm DNS resolves correctly from within the pod:
+
    ```bash
    kubectl --context cluster-a exec -n stellar <validator-pod> -- \
      nslookup validator.eu-west.example.com
    ```
+
 4. Review Stellar Core logs for `PEER_CONNECT_FAILED` errors:
+
    ```bash
    kubectl --context cluster-a stellar logs validator -f | grep PEER
    ```
@@ -509,23 +514,29 @@ See [`examples/dr-setup.yaml`](../examples/dr-setup.yaml) for a complete disaste
 ### Ledger Divergence Between Clusters
 
 1. Check the ledger sequence on each cluster:
+
    ```bash
    kubectl --context cluster-a stellar status
    kubectl --context cluster-b stellar status
    ```
+
 2. If one cluster is far behind, it may be catching up from history archives. Monitor with:
+
    ```bash
    kubectl --context cluster-b logs -n stellar <validator-pod> | grep "LedgerManager"
    ```
+
 3. Ensure history archive URLs are accessible from both clusters.
 
 ### Failover Did Not Trigger Automatically
 
 1. Verify `enable_dr: "true"` is set in the operator ConfigMap on the standby cluster.
 2. Check the operator logs for DR controller activity:
+
    ```bash
    kubectl --context cluster-b logs -n stellar-system deploy/stellar-operator | grep "dr_"
    ```
+
 3. Confirm `failoverThresholdSeconds` is not set too high.
 4. Check that the standby cluster can reach the primary cluster's health endpoint.
 
@@ -534,9 +545,11 @@ See [`examples/dr-setup.yaml`](../examples/dr-setup.yaml) for a complete disaste
 If both clusters believe they are primary:
 
 1. Immediately scale down one cluster's validators:
+
    ```bash
    kubectl --context cluster-a scale statefulset validator --replicas=0 -n stellar
    ```
+
 2. Determine which cluster has the higher ledger sequence (it is the authoritative one).
 3. Demote the lower-sequence cluster to standby and let it re-sync.
 4. Review DR policy configuration to prevent recurrence.

@@ -57,10 +57,12 @@ recur at the next network hiccup.
   [`stellar-core` HTTP admin commands](https://github.com/stellar/stellar-core/blob/master/docs/admin.md)
   directly.
 - Know the node's name and namespace. Commands below assume:
+
   ```bash
   export NODE=my-validator
   export NS=stellar-nodes
   ```
+
 - The helper script
   [`examples/troubleshooting/force-scp.sh`](../../examples/troubleshooting/force-scp.sh)
   wraps Steps 1–4 with confirmation gates. **Read it before running it** — it performs the
@@ -90,19 +92,24 @@ kubectl exec -n $NS $POD -c stellar-node -- \
 - `info` shows `state: "Synced!"` and `ledger.num` **advancing**, but the number disagrees
   with a reference node (any healthy validator you trust, or a block explorer) by more
   than the normal couple of ledgers of latency:
+
   ```bash
   kubectl exec -n $NS $POD -c stellar-node -- \
     stellar-core http-command 'info' | jq '.info.ledger.num'
   # compare against the network; a persistent gap that *grows* is a fork
   ```
+
 - `quorum` reports the node has **not enough** agreement, yet `info` still shows ledgers
   closing (`age` staying small). A node closing ledgers *without* quorum agreement is the
   definition of the dangerous state — this is what a stray `--force-scp` flag produces.
 - Logs show `Ledger closed` with a sequence that other validators never emit:
+
   ```bash
   kubectl logs -n $NS $POD -c stellar-node --tail=500 | grep "Ledger closed" | tail -5
   ```
+
 - The [operator's quorum analysis](../../docs/quorum-validation-engine.md) flags it:
+
   ```bash
   kubectl get stellarnode $NODE -n $NS \
     -o jsonpath='{.status.quorumFragility}'; echo
@@ -124,22 +131,27 @@ The diverged node must stop signing *now*, before you diagnose anything else.
    reconciling the node, so your manual steps stick.
 2. **Confirm exactly one copy of the seed key is running.** This is the double-sign check,
    and it is mandatory:
+
    ```bash
    # every pod that could be this validator, in every cluster you operate
    kubectl get pods -A -l app.kubernetes.io/instance=$NODE
    # and nothing unexpected sharing the identity:
    kubectl get stellarnode -A | grep $NODE
    ```
+
    If a second copy exists anywhere (old cluster, failover clone, leftover debug pod),
    stop it *completely* before anything else.
 3. **Verify `stellar-core` has actually stopped** before touching its database — never run
    `new-db` against a live core process:
+
    ```bash
    kubectl exec -n $NS $POD -c stellar-node -- stellar-core http-command 'info' || \
      echo "core is not answering — good (stopped)"
    ```
+
    If core is still running (e.g. as the container's foreground process), scale the
    StatefulSet to zero instead of killing the process in-place:
+
    ```bash
    kubectl scale statefulset $NODE -n $NS --replicas=0
    kubectl wait --for=delete pod/$POD -n $NS --timeout=120s
@@ -147,6 +159,7 @@ The diverged node must stop signing *now*, before you diagnose anything else.
    kubectl wait --for=jsonpath='{.status.phase}'=Running pod -n $NS \
      -l app.kubernetes.io/instance=$NODE --timeout=120s
    ```
+
    The replacement pod starts core under the supervisor in a *fresh* exec session; do the
    destructive commands through a second exec while core is *stopped* inside it —
    coordinate this per your image's process supervisor.

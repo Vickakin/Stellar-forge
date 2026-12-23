@@ -11,6 +11,7 @@ This document describes the refactoring of the Stellar-K8s Makefile to split ove
 **Before**: 40+ lines of duplicated clippy flags between `lint` and `lint-strict` targets
 
 **After**: Three shared variables eliminate duplication:
+
 ```makefile
 CLIPPY_BASE_FLAGS := \
     -D clippy::correctness \
@@ -26,6 +27,7 @@ CLIPPY_FEATURES := "rest-api,metrics,admission-webhook,k8s-v1-30,reconciler-fuzz
 ```
 
 **Benefits**:
+
 - Single source of truth for clippy configuration
 - Easier to update flags across all lint targets
 - Reduced file size by ~40 lines
@@ -35,12 +37,14 @@ CLIPPY_FEATURES := "rest-api,metrics,admission-webhook,k8s-v1-30,reconciler-fuzz
 **Before**: Single 29-line monolith handling all quickstart logic
 
 **After**: Four composable targets:
+
 - `quickstart-setup`: Prerequisite checks and kind cluster creation
 - `quickstart-build`: Build and load Docker image into kind
 - `quickstart-deploy`: Deploy operator and sample resources
 - `quickstart`: Orchestrates all phases (backward compatible)
 
 **Usage Examples**:
+
 ```bash
 # Full quickstart (backward compatible)
 make quickstart
@@ -56,6 +60,7 @@ make quickstart-deploy
 ```
 
 **Benefits**:
+
 - Can run individual phases for debugging
 - Faster iteration during development
 - Clearer separation of concerns
@@ -65,12 +70,14 @@ make quickstart-deploy
 **Before**: Single target with 4 distinct steps (render, generate, validate, cleanup)
 
 **After**: Four focused targets:
+
 - `bundle-render`: Render Helm chart to manifests
 - `bundle-generate`: Generate OLM bundle from manifests
 - `bundle-validate`: Validate generated bundle
 - `bundle`: Orchestrates all phases (backward compatible)
 
 **Usage Examples**:
+
 ```bash
 # Full bundle generation (backward compatible)
 make bundle
@@ -83,6 +90,7 @@ make bundle-generate bundle-validate
 ```
 
 **Benefits**:
+
 - Can inspect intermediate artifacts
 - Easier to debug bundle generation issues
 - Can re-run validation without regeneration
@@ -92,12 +100,14 @@ make bundle-generate bundle-validate
 **Before**: Single target generating all three shell completions
 
 **After**: Four targets:
+
 - `completions-bash`: Generate bash completion script
 - `completions-zsh`: Generate zsh completion script
 - `completions-fish`: Generate fish completion script
 - `completions`: Orchestrates all shells (backward compatible)
 
 **Usage Examples**:
+
 ```bash
 # Generate all completions (backward compatible)
 make completions
@@ -110,6 +120,7 @@ make completions-zsh
 ```
 
 **Benefits**:
+
 - Can generate completions for specific shell
 - Faster iteration when working on one shell's completion logic
 - Clearer error messages per shell
@@ -119,12 +130,14 @@ make completions-zsh
 **Before**: Single target with 3 distinct setup phases
 
 **After**: Four targets:
+
 - `dev-setup-rust`: Install Rust toolchain and components
 - `dev-setup-tools`: Install development tools (cargo-audit, cargo-watch)
 - `dev-setup-hooks`: Install git hooks (pre-commit)
 - `dev-setup`: Orchestrates all steps (backward compatible)
 
 **Usage Examples**:
+
 ```bash
 # Full dev setup (backward compatible)
 make dev-setup
@@ -140,6 +153,7 @@ make dev-setup-hooks
 ```
 
 **Benefits**:
+
 - Can re-run individual setup steps
 - Faster when only one component needs updating
 - Clearer what each step does
@@ -147,6 +161,7 @@ make dev-setup-hooks
 ## Backward Compatibility
 
 All original targets remain functional:
+
 - `make quickstart` still works (orchestrates all phases)
 - `make bundle` still works (orchestrates all phases)
 - `make completions` still works (orchestrates all phases)
@@ -155,6 +170,7 @@ All original targets remain functional:
 ## CI/CD Impact
 
 No changes required to CI workflows. All targets used in `.github/workflows/ci.yml` are preserved:
+
 - `make fmt-check`
 - `make lint`
 - `make lint-strict`
@@ -167,6 +183,7 @@ No changes required to CI workflows. All targets used in `.github/workflows/ci.y
 ### For Developers
 
 No action required! Existing workflows continue to work:
+
 ```bash
 make quickstart      # Still works
 make bundle         # Still works
@@ -176,6 +193,7 @@ make dev-setup      # Still works
 ### For Advanced Users
 
 New composable targets enable more granular control:
+
 ```bash
 # Debug quickstart by running phases individually
 make quickstart-setup

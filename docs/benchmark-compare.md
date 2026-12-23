@@ -107,30 +107,36 @@ stellar-operator benchmark-compare \
 ## Metrics Collected
 
 ### Transactions Per Second (TPS)
+
 - **Query**: `rate(stellar_horizon_tps[1m])`
 - **Description**: Number of transactions processed per second
 - **Higher is Better**: Yes
 
 ### Ledger Close Time
+
 - **Query**: `stellar_node_ledger_close_time_seconds`
 - **Description**: Time taken to close a ledger
 - **Lower is Better**: Yes
 
 ### Consensus Latency
+
 - **Query**: `stellar_consensus_latency_seconds`
 - **Description**: Time to reach consensus
 - **Lower is Better**: Yes
 
 ### Sync Status
+
 - **Query**: `stellar_node_sync_status`
 - **Description**: Node synchronization status
 - **Values**: 0=Pending, 1=Creating, 2=Running, 3=Syncing, 4=Ready
 
 ### Active Validators
+
 - **Query**: `count(stellar_node_up == 1)`
 - **Description**: Number of active validators
 
 ### Ledger Sequence
+
 - **Query**: `stellar_node_ledger_sequence`
 - **Description**: Current ledger sequence number
 
@@ -156,6 +162,7 @@ Default output format with color-coded results:
 ### HTML Report
 
 Professional HTML report with:
+
 - Summary statistics
 - Side-by-side comparison table
 - Winner highlighting
@@ -291,6 +298,7 @@ When using Kubernetes contexts, the tool automatically discovers Prometheus:
 **Problem**: Cannot discover Prometheus service
 
 **Solution**: Provide Prometheus URL explicitly:
+
 ```bash
 stellar-operator benchmark-compare \
   --cluster-a-prometheus http://prometheus.monitoring:9090 \
@@ -302,6 +310,7 @@ stellar-operator benchmark-compare \
 **Problem**: Queries return no data
 
 **Solution**: Verify metrics exist:
+
 ```bash
 # Check if metrics are available
 kubectl port-forward -n monitoring svc/prometheus 9090:9090
@@ -313,6 +322,7 @@ curl http://localhost:9090/api/v1/query?query=stellar_horizon_tps
 **Problem**: Kubernetes context doesn't exist
 
 **Solution**: List available contexts:
+
 ```bash
 kubectl config get-contexts
 ```
@@ -322,6 +332,7 @@ kubectl config get-contexts
 **Problem**: Cannot access Prometheus
 
 **Solution**: Check RBAC permissions:
+
 ```bash
 kubectl auth can-i get services -n monitoring
 ```

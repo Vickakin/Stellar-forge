@@ -7,6 +7,7 @@ Solutions to frequently encountered problems when deploying and managing Stellar
 ### Issue 1: CRDs Not Creating
 
 **Symptoms:**
+
 ```
 Error: unable to recognize "validator.yaml": no matches for kind "StellarValidator"
 ```
@@ -14,6 +15,7 @@ Error: unable to recognize "validator.yaml": no matches for kind "StellarValidat
 **Root Cause:** Custom Resource Definitions (CRDs) are not installed.
 
 **Solution:**
+
 ```bash
 # Verify CRDs exist
 kubectl get crds | grep stellar
@@ -29,6 +31,7 @@ helm upgrade --install stellar-k8s stellar-k8s/stellar-k8s \
 ### Issue 2: Operator Pod CrashLoopBackOff
 
 **Symptoms:**
+
 ```
 stellar-operator-xxx   0/1   CrashLoopBackOff
 ```
@@ -36,6 +39,7 @@ stellar-operator-xxx   0/1   CrashLoopBackOff
 **Root Cause:** Insufficient RBAC permissions or image pull errors.
 
 **Solution:**
+
 ```bash
 # Check operator logs
 kubectl logs -n stellar-system deployment/stellar-operator
@@ -53,6 +57,7 @@ kubectl describe pod -n stellar-system <operator-pod-name>
 ### Issue 3: ImagePullBackOff
 
 **Symptoms:**
+
 ```
 validator-0   0/1   ImagePullBackOff
 ```
@@ -60,6 +65,7 @@ validator-0   0/1   ImagePullBackOff
 **Root Cause:** Image doesn't exist or registry authentication failed.
 
 **Solution:**
+
 ```bash
 # Check image configuration
 kubectl describe pod validator-0 -n stellar
@@ -82,6 +88,7 @@ kubectl create secret docker-registry regcred \
 ### Issue 4: PVC Pending
 
 **Symptoms:**
+
 ```
 data-validator-0   Pending
 ```
@@ -89,6 +96,7 @@ data-validator-0   Pending
 **Root Cause:** No StorageClass available or insufficient storage.
 
 **Solution:**
+
 ```bash
 # Check StorageClasses
 kubectl get storageclasses
@@ -109,6 +117,7 @@ Pod never starts, stays in Pending state.
 **Root Cause:** Insufficient cluster resources or node selector mismatch.
 
 **Solution:**
+
 ```bash
 # Check pod events
 kubectl describe pod validator-0 -n stellar
@@ -134,6 +143,7 @@ Cannot access validator through LoadBalancer service.
 **Root Cause:** LoadBalancer not provisioning or firewall rules blocking traffic.
 
 **Solution:**
+
 ```bash
 # Check service status
 kubectl get svc -n stellar
@@ -152,6 +162,7 @@ kubectl describe svc validator-service -n stellar
 ### Issue 7: Validator Not Syncing
 
 **Symptoms:**
+
 ```
 stellar_core_ledger_age_seconds > 60
 ```
@@ -159,6 +170,7 @@ stellar_core_ledger_age_seconds > 60
 **Root Cause:** Network connectivity issues or peer problems.
 
 **Solution:**
+
 ```bash
 # Check peer connections
 kubectl exec validator-0 -n stellar -- stellar-core --c peers
@@ -185,6 +197,7 @@ Pod OOMKilled or high memory utilization.
 **Root Cause:** Insufficient memory allocation or memory leak.
 
 **Solution:**
+
 ```bash
 # Check current usage
 kubectl top pod validator-0 -n stellar
@@ -203,6 +216,7 @@ kubectl logs validator-0 -n stellar | grep -i memory
 ### Issue 9: Database Connection Errors
 
 **Symptoms:**
+
 ```
 ERROR: could not connect to database: connection refused
 ```
@@ -210,6 +224,7 @@ ERROR: could not connect to database: connection refused
 **Root Cause:** Database not accessible or incorrect credentials.
 
 **Solution:**
+
 ```bash
 # Verify database service
 kubectl get svc postgres -n stellar
@@ -237,6 +252,7 @@ Catchup taking hours or days.
 **Root Cause:** Insufficient resources or slow storage.
 
 **Solution:**
+
 ```bash
 # Increase catchup parallelism
 kubectl patch stellarvalidator validator \
@@ -267,6 +283,7 @@ No metrics visible in Prometheus for validator.
 **Root Cause:** ServiceMonitor not created or Prometheus not configured.
 
 **Solution:**
+
 ```bash
 # Check ServiceMonitor
 kubectl get servicemonitor -n stellar
@@ -291,6 +308,7 @@ Dashboard imported but shows "No Data".
 **Root Cause:** Incorrect datasource or label selectors.
 
 **Solution:**
+
 ```bash
 # Verify Prometheus datasource in Grafana
 # Settings -> Data Sources -> Prometheus
@@ -314,6 +332,7 @@ Pods cannot communicate after applying NetworkPolicy.
 **Root Cause:** Overly restrictive network policies.
 
 **Solution:**
+
 ```bash
 # Check network policies
 kubectl get networkpolicies -n stellar
@@ -332,6 +351,7 @@ kubectl delete networkpolicy validator-network-policy -n stellar
 ### Issue 14: Disk Full
 
 **Symptoms:**
+
 ```
 ERROR: disk full
 ```
@@ -350,11 +370,12 @@ See Disk Scaling Guide for PVC expansion procedures.
 - [Stellar Core Documentation](https://developers.stellar.org/docs/run-core-node)
 - [Kubernetes Troubleshooting](https://kubernetes.io/docs/tasks/debug/)
 
-!!! tip "Getting Help"
-    If you encounter an issue not listed here:
-    
-    1. Check pod logs: `kubectl logs <pod-name> -n <namespace>`
-    2. Check events: `kubectl get events -n <namespace> --sort-by='.lastTimestamp'`
-    3. Describe resources: `kubectl describe <resource> <name> -n <namespace>`
-    4. Search [GitHub Issues](https://github.com/OtowoOrg/Stellar-K8s/issues)
-    5. Open a new issue with logs and configuration
+> **Tip: Getting Help**
+>
+> If you encounter an issue not listed here:
+>
+> 1. Check pod logs: `kubectl logs <pod-name> -n <namespace>`
+> 2. Check events: `kubectl get events -n <namespace> --sort-by='.lastTimestamp'`
+> 3. Describe resources: `kubectl describe <resource> <name> -n <namespace>`
+> 4. Search [GitHub Issues](https://github.com/OtowoOrg/Stellar-K8s/issues)
+> 5. Open a new issue with logs and configuration
