@@ -36,6 +36,7 @@ Before applying upgrades in production, always review the [Cluster Setup Verific
 Before initiating any Helm release upgrade, verify the environment:
 
 1. **Tooling & Access:**
+
    ```bash
    helm version --short
    kubectl version --client
@@ -44,6 +45,7 @@ Before initiating any Helm release upgrade, verify the environment:
 
 2. **Backup Release State:**
    Always snapshot current release values and CRD configurations:
+
    ```bash
    helm get values stellar-operator -n stellar-system > backup-values.yaml
    kubectl get crd stellarnodes.stellar.org -o yaml > backup-stellarnode-crd.yaml
@@ -52,6 +54,7 @@ Before initiating any Helm release upgrade, verify the environment:
 
 3. **Check Node Synchronization:**
    Ensure active nodes are synced and healthy:
+
    ```bash
    kubectl get stellarnodes -A -o custom-columns=NAME:.metadata.name,NAMESPACE:.metadata.namespace,PHASE:.status.phase,SYNCED:.status.synced
    ```
@@ -64,6 +67,7 @@ Ensuring correct cluster topology and network configuration is critical before p
 
 1. **Node and Namespace Readiness:**
    Confirm all Kubernetes worker nodes and system pods are running healthy:
+
    ```bash
    kubectl get nodes
    kubectl get pods -n stellar-system
@@ -71,6 +75,7 @@ Ensuring correct cluster topology and network configuration is critical before p
 
 2. **Storage and PVC Health:**
    Verify PersistentVolumeClaims attached to ledger storage are bound with no pending volume operations:
+
    ```bash
    kubectl get pvc -n stellar-system
    ```
@@ -142,10 +147,13 @@ helm rollback stellar-operator -n stellar-system --wait
 If Helm rollback is blocked by hook timeouts or schema issues:
 
 1. Restore previous CRD manifests:
+
    ```bash
    kubectl apply -f backup-stellarnode-crd.yaml
    ```
+
 2. Re-apply saved release values:
+
    ```bash
    helm upgrade stellar-operator charts/stellar-operator \
      -n stellar-system \
@@ -161,17 +169,20 @@ If Helm rollback is blocked by hook timeouts or schema issues:
 Once the Helm upgrade finishes, perform end-to-end verification:
 
 1. **Run Helm Test Suite:**
+
    ```bash
    helm test stellar-operator -n stellar-system
    ```
 
 2. **Check Operator Logs:**
+
    ```bash
    kubectl logs -n stellar-system -l app.kubernetes.io/name=stellar-operator --tail=100 -f
    ```
 
 3. **Verify Ledger Progression:**
    Ensure validator nodes continue closing ledgers without interruption:
+
    ```bash
    kubectl get stellarnodes -n stellar-system -o custom-columns=NAME:.metadata.name,LEDGER:.status.ledgerSequence,PHASE:.status.phase
    ```
@@ -183,18 +194,21 @@ Once the Helm upgrade finishes, perform end-to-end verification:
 ### Hook Execution Failures
 
 If pre-upgrade jobs fail with timeouts:
+
 - Inspect hook job logs: `kubectl logs -n stellar-system job/stellar-operator-pre-upgrade`
 - Ensure the API server allows required RBAC operations during hook execution.
 
 ### CRD Schema Validation Mismatches
 
 If resource validation fails:
+
 - Review release notes for deprecated fields or schema breaking changes.
 - Refer back to [Prerequisites & Pre-Flight Checks](#prerequisites--pre-flight-checks) to verify backed-up CRD specifications.
 
 ### Pod Eviction or Pending State
 
 If operator or validator pods remain pending:
+
 - Check cluster resources: `kubectl describe nodes | grep -A 5 "Allocated resources"`
 - Consult [Cluster Setup Verification](#cluster-setup-verification) to ensure storage classes and PVCs remain bound.
 

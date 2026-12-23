@@ -38,6 +38,7 @@ The benchmark suite includes four scenarios:
 ### Metrics Collected
 
 #### Latency Metrics
+
 - **Average**: Mean response time
 - **p50 (Median)**: 50th percentile
 - **p95**: 95th percentile (SLA target)
@@ -45,11 +46,13 @@ The benchmark suite includes four scenarios:
 - **Max**: Worst-case latency
 
 #### Throughput Metrics
+
 - **Requests per second**: Total webhook throughput
 - **Validation requests**: Validation webhook calls
 - **Mutation requests**: Mutation webhook calls
 
 #### Quality Metrics
+
 - **Error rate**: Percentage of failed requests
 - **Success rate**: Percentage of successful requests
 
@@ -163,12 +166,14 @@ BASELINE_FILE=benchmarks/baselines/webhook-v1.0.0.json \
 ### Understanding the Results
 
 #### Good Performance
+
 - p99 < 50ms: Excellent
 - p95 < 30ms: Very good
 - Throughput > 100 req/s: Sufficient for most clusters
 - Error rate < 0.1%: Highly reliable
 
 #### Performance Issues
+
 - p99 > 100ms: Investigate bottlenecks
 - p95 > 50ms: May impact user experience
 - Throughput < 50 req/s: Insufficient for large clusters
@@ -216,11 +221,13 @@ Based on industry benchmarks and our baseline data:
 For a cluster with 1000 nodes and 10 updates/minute per node:
 
 **Go Webhook (80ms p99)**:
+
 - 1000 nodes × 10 updates/min = 10,000 updates/min
 - 10,000 × 80ms = 800,000ms = 13.3 minutes of webhook time
 - Max throughput: ~12.5 req/s
 
 **Rust Webhook (40ms p99)**:
+
 - 1000 nodes × 10 updates/min = 10,000 updates/min
 - 10,000 × 40ms = 400,000ms = 6.7 minutes of webhook time
 - Max throughput: ~25 req/s
@@ -287,12 +294,14 @@ The workflow fails if:
 **Symptoms**: p99 > 100ms
 
 **Possible Causes**:
+
 1. Debug build instead of release build
 2. CPU throttling or resource contention
 3. Network latency
 4. Inefficient validation logic
 
 **Solutions**:
+
 ```bash
 # Ensure release build
 cargo build --release
@@ -309,12 +318,14 @@ cargo flamegraph --bin stellar-operator -- webhook
 **Symptoms**: < 50 req/s
 
 **Possible Causes**:
+
 1. Single-threaded bottleneck
 2. Synchronous I/O operations
 3. Lock contention
 4. Insufficient resources
 
 **Solutions**:
+
 ```bash
 # Check thread count
 ps -T -p $(pgrep stellar-operator)
@@ -328,12 +339,14 @@ TOKIO_CONSOLE=1 ./target/release/stellar-operator webhook
 **Symptoms**: > 1% errors
 
 **Possible Causes**:
+
 1. Webhook server crashes
 2. Invalid test data
 3. Resource exhaustion
 4. Network issues
 
 **Solutions**:
+
 ```bash
 # Check webhook logs
 ./target/release/stellar-operator webhook --log-level debug
@@ -347,6 +360,7 @@ docker stats stellar-operator
 ### Development
 
 1. **Always benchmark in release mode**
+
    ```bash
    cargo build --release
    ```
@@ -357,6 +371,7 @@ docker stats stellar-operator
    - Close unnecessary applications
 
 3. **Run multiple iterations**
+
    ```bash
    for i in {1..5}; do
      ./benchmarks/run-webhook-benchmark.sh run
@@ -364,6 +379,7 @@ docker stats stellar-operator
    ```
 
 4. **Monitor system resources**
+
    ```bash
    # CPU, memory, network
    htop

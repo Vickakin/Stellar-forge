@@ -37,6 +37,7 @@ benchmarks/baselines/
 ```
 
 Each baseline captures:
+
 - Version and timestamp
 - Test environment (CPU, memory, OS)
 - Metric values (throughput, latencies, percentiles)
@@ -93,18 +94,19 @@ fn bench_crd_validation(manifests: Vec<String>) {
 ```
 
 **Thresholds:**
+
 - Average validation time: 4.9ms ± 15% = 4.17-5.64ms (warning)
 - P99 latency: 9.1ms ± 15% = 7.74-10.47ms (warning)
 
 ## Helm Rendering Benchmarks
 
-### What We Measure
+### What We Measure (Helm)
 
 - **Throughput:** Templates rendered per second
 - **Latency:** Time to render each template
 - **Output size:** Total rendered manifest bytes
 
-### Benchmark Definition
+### Benchmark Definition (Helm)
 
 ```rust
 fn bench_helm_rendering(values_set: Vec<HelmValues>) {
@@ -130,7 +132,7 @@ fn bench_helm_rendering(values_set: Vec<HelmValues>) {
 }
 ```
 
-### Test Cases
+### Test Cases (Helm)
 
 | Case | Templates | Values | Scenario |
 |------|-----------|--------|----------|
@@ -139,7 +141,7 @@ fn bench_helm_rendering(values_set: Vec<HelmValues>) {
 | Multi-Region | 15 | multi-region | Distributed deployment |
 | Full Spec | 15 | all-features | Maximum feature set |
 
-### Baseline (v0.1.0)
+### Baseline (v0.1.0, Helm)
 
 ```json
 {
@@ -154,17 +156,18 @@ fn bench_helm_rendering(values_set: Vec<HelmValues>) {
 ```
 
 **Thresholds:**
+
 - Average per-template time: 74.7ms ± 20% = 59.76-89.64ms (warning)
 
 ## Operator API Benchmarks
 
-### What We Measure
+### What We Measure (Operator API)
 
 - **Throughput:** Requests per second
 - **Latency:** Response time percentiles (P50, P95, P99)
 - **Error rate:** Failed requests percentage
 
-### Benchmark Definition
+### Benchmark Definition (Operator API)
 
 ```rust
 fn bench_operator_api(endpoint: &str, num_requests: usize) {
@@ -203,7 +206,7 @@ fn bench_operator_api(endpoint: &str, num_requests: usize) {
 | `/api/v1/stellarnodes` | POST | 10 RPS | Create node |
 | `/metrics` | GET | 50 RPS | Metrics export |
 
-### Baseline (v0.1.0)
+### Baseline (v0.1.0, Operator API)
 
 ```json
 {
@@ -222,19 +225,20 @@ fn bench_operator_api(endpoint: &str, num_requests: usize) {
 ```
 
 **Thresholds:**
+
 - P99 latency: 18.3ms ± 25% = 13.73-22.88ms (warning)
 - Throughput: 99.5 RPS minimum (5% drop = 94.5 RPS)
 - Error rate: < 1.5% (baseline 0.5% + 1%)
 
 ## Reconciliation Benchmarks
 
-### What We Measure
+### What We Measure (Reconciliation)
 
 - **Latency:** Time per reconciliation cycle
 - **Success rate:** Percentage of successful reconciliations
 - **Error count:** Failed reconciliation attempts
 
-### Benchmark Definition
+### Benchmark Definition (Reconciliation)
 
 ```rust
 fn bench_reconciliation(resource_count: usize) {
@@ -277,7 +281,7 @@ fn bench_reconciliation(resource_count: usize) {
 | Large Batch | 200 | StellarNode | Initial sync |
 | Mixed Resources | 100 | mixed | Multiple resource types |
 
-### Baseline (v0.1.0)
+### Baseline (v0.1.0, Reconciliation)
 
 ```json
 {
@@ -295,6 +299,7 @@ fn bench_reconciliation(resource_count: usize) {
 ```
 
 **Thresholds:**
+
 - P99 duration: 680ms ± 30% = 476-884ms (warning)
 
 ## Running Benchmarks
@@ -402,6 +407,7 @@ git commit -m "perf: update benchmark baseline after optimization"
 ### Normal Variance
 
 Benchmarks have natural variance ±2-5% due to:
+
 - OS scheduling
 - CPU frequency scaling
 - Background processes
@@ -416,6 +422,7 @@ Benchmarks have natural variance ±2-5% due to:
 ### Performance Optimization Opportunities
 
 Look for:
+
 - Consistent slow-down across all tests (system degradation)
 - Regression in one specific test (code change impact)
 - High percentile (P99) increases (outliers/contention)

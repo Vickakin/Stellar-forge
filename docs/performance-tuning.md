@@ -504,19 +504,26 @@ kubectl exec -n stellar <validator-pod> -- \
 ### Validator Falling Behind
 
 1. Check ledger close time:
+
    ```bash
    kubectl stellar status -n stellar
    ```
+
 2. Check for CPU throttling:
+
    ```bash
    kubectl top pod -n stellar
    kubectl describe pod <validator-pod> -n stellar | grep -A5 Limits
    ```
+
 3. Check disk I/O wait:
+
    ```bash
    kubectl exec -n stellar <validator-pod> -- iostat -x 1 5
    ```
+
 4. Check peer connectivity (low peer count = slow propagation):
+
    ```bash
    kubectl stellar logs <validator> | grep "peers connected"
    ```
@@ -524,16 +531,21 @@ kubectl exec -n stellar <validator-pod> -- \
 ### Horizon API Slow
 
 1. Check PostgreSQL query performance:
+
    ```bash
    kubectl exec -n stellar <horizon-db-pod> -- \
      psql -U horizon -c "SELECT query, mean_exec_time FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 10;"
    ```
+
 2. Check connection pool saturation:
+
    ```bash
    kubectl exec -n stellar <horizon-db-pod> -- \
      psql -U horizon -c "SELECT count(*) FROM pg_stat_activity;"
    ```
+
 3. Check Horizon ingestion lag — if it is high, the API serves stale data:
+
    ```bash
    kubectl logs -n stellar <horizon-pod> | grep "ingest"
    ```
@@ -541,14 +553,19 @@ kubectl exec -n stellar <validator-pod> -- \
 ### High Memory Usage
 
 1. Identify the memory consumer:
+
    ```bash
    kubectl top pod -n stellar --sort-by=memory
    ```
+
 2. For Stellar Core, check BucketList size:
+
    ```bash
    kubectl exec -n stellar <validator-pod> -- du -sh /data/buckets/
    ```
+
 3. Consider enabling archive pruning to reclaim disk and reduce memory pressure:
+
    ```bash
    stellar-operator prune-archive --archive-url s3://my-bucket/stellar-history --retention-days 30
    ```
